@@ -12,7 +12,6 @@ set -eo pipefail
     sudo apt install -y libudev-dev
     sudo apt install -y libssl-dev
     sudo apt install -y pkg-config
-    sudo apt install -y tmate
     sudo apt install -y tmux
     sudo apt install -y zip
     sudo apt install -y zsh
@@ -24,7 +23,6 @@ set -eo pipefail
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
     brew install direnv
     brew install font-fira-code
-    brew install tmate
     brew install tmux
     brew install wget
     GO_VERSION=$(wget -qO - 'https://go.dev/VERSION?m=text' | head -n1)
