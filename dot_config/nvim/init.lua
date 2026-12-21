@@ -49,6 +49,7 @@ require("lazy").setup({
         hide_numbers = true,
         autochdir = true,
         insert_mappings = false,
+        terminal_mappings = false,
         direction = "horizontal",
       },
     },

@@ -1,3 +1,6 @@
+# Keep PATH entries unique in nested shells.
+typeset -U path
+
 export ZSH="$HOME/.local/bin/oh-my-zsh"
 export HISTFILE="$HOME/.local/state/zsh/history"
 ZSH_THEME="catppuccin"
@@ -74,9 +77,11 @@ alias vi=nvim
 alias vim=nvim
 
 # Make sure we don't get stuck in raw mode.
-precmd() {
+autoload -Uz add-zsh-hook
+reset_tty() {
     stty sane -ixon 2>/dev/null
 }
+add-zsh-hook precmd reset_tty
 
 # Function to lazy load slow running init scripts.
 lazy_load() {
@@ -97,7 +102,9 @@ lazy_load() {
 
 # Add local bin to path.
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="/usr/local/cuda/bin:$PATH"
+if [[ -d /usr/local/cuda/bin ]]; then
+    export PATH="/usr/local/cuda/bin:$PATH"
+fi
 
 {{ if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
     # If we are in WSL make sure we have access to nvidia drivers and clip.exe.
@@ -123,14 +130,14 @@ export RUSTUP_HOME="$HOME/.local/bin/rustup"
 export PATH="$CARGO_HOME/bin:$PATH"
 # Rust esp init.
 # Empty globs add nothing, so PATH never gets an empty (= cwd) entry.
-esp_clang=($RUSTUP_HOME/toolchains/esp/xtensa-esp32-elf-clang/*/esp-clang/lib(N[-1]))
+esp_clang=($RUSTUP_HOME/toolchains/esp/xtensa-esp32-elf-clang/*/esp-clang/lib(Nn[-1]))
 (( $#esp_clang )) && export LIBCLANG_PATH=$esp_clang[1]
 unset esp_clang
-path=($RUSTUP_HOME/toolchains/esp/xtensa-esp-elf/*/xtensa-esp-elf/bin(N[-1]) $path)
+path=($RUSTUP_HOME/toolchains/esp/xtensa-esp-elf/*/xtensa-esp-elf/bin(Nn[-1]) $path)
 
 # Javascript init.
 export NVM_DIR="$HOME/.local/bin/nvm"
-path=($NVM_DIR/versions/node/*/bin(N[-1]) $path)
+path=($NVM_DIR/versions/node/*/bin(Nn[-1]) $path)
 lazy_load nvm "source $NVM_DIR/nvm.sh; source $NVM_DIR/bash_completion"
 export NODE_REPL_HISTORY="$HOME/.local/state/node/repl_history"
 
@@ -146,7 +153,6 @@ export LESSHISTFILE=-
 
 # Set location of various config files.
 export MPLCONFIGDIR="$HOME/.config/matplotlib"
-export TMUX_CONF="$HOME/.config/tmux/tmux.conf"
 export WGETRC="$HOME/.config/wget/wgetrc"
 
 # Secrets live in a separate 0600 file so this one can stay world-readable.

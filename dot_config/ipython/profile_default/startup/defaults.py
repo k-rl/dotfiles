@@ -9,7 +9,6 @@ import sys
 import time
 
 if os.environ.get("UV_GLOBAL", "0") == "1":
-    import magnify as mg
     import matplotlib.pyplot as plt
     import numba
     import numpy as np

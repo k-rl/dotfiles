@@ -1,3 +1,9 @@
 [user]
     name = Karl Krauth
-    email = karl.krauth@gmail.com
+    email = 4045620+k-rl@users.noreply.github.com
+[init]
+    defaultBranch = main
+[pull]
+    ff = only
+[push]
+    autoSetupRemote = true
