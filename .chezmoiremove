@@ -1,0 +1,2 @@
+# Old location of the git config; git now reads ~/.config/git/config by default.
+.config/gitconfig

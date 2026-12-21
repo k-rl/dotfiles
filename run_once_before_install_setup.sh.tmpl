@@ -25,6 +25,7 @@ set -eo pipefail
     brew install direnv
     brew install font-fira-code
     brew install tmux
+    brew install tree-sitter-cli
     brew install wget
     GO_VERSION=$(wget -qO - 'https://go.dev/VERSION?m=text' | head -n1)
     wget -O go.tar.gz "https://go.dev/dl/${GO_VERSION}.darwin-arm64.tar.gz"
@@ -104,6 +105,10 @@ rm "$HOME/export-esp.sh"
 # CLI tools.
 cargo install --locked fd-find
 cargo install --locked ripgrep
+{{ if eq .chezmoi.os "linux" -}}
+# nvim-treesitter builds parsers with it.
+cargo install --locked tree-sitter-cli
+{{ end -}}
 
 # AI Assistants.
 npm install -g @openai/codex

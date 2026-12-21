@@ -1,6 +1,9 @@
-# Keep PATH entries unique in nested shells.
-typeset -U path
+{{ if eq .chezmoi.os "darwin" -}}
+# macOS's /etc/zprofile (path_helper) moves our PATH entries behind the system
+# ones in login shells, so put them back in front.
+source "$ZDOTDIR/env.zsh"
 
+{{ end -}}
 export ZSH="$HOME/.local/bin/oh-my-zsh"
 export HISTFILE="$HOME/.local/state/zsh/history"
 ZSH_THEME="catppuccin"
@@ -100,60 +103,7 @@ lazy_load() {
     }
 }
 
-# Add local bin to path.
-export PATH="$HOME/.local/bin:$PATH"
-if [[ -d /usr/local/cuda/bin ]]; then
-    export PATH="/usr/local/cuda/bin:$PATH"
-fi
-
-{{ if and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
-    # If we are in WSL make sure we have access to nvidia drivers and clip.exe.
-    export PATH="/mnt/c/Windows/System32:$PATH"
-    export PATH="/mnt/c/Windows/System32/WindowsPowerShell/v1.0:$PATH"
-    export PATH="/usr/lib/wsl/lib:$PATH"
-{{ end }}
-
-# Go init.
-export PATH="$HOME/.local/bin/go/bin:$PATH"
-export GOBIN="$HOME/.local/bin"
-export GOPATH="$HOME/.cache/go"
-
-# Python init.
-export IPYTHONDIR="$HOME/.config/ipython"
-export JUPYTER_CONFIG_DIR="$HOME/.config/jupyter"
-export JUPYTER_DATA_DIR="$HOME/.local/share/jupyter"
-export JUPYTER_RUNTIME_DIR="$HOME/.local/state/jupyter"
-
-# Rust init.
-export CARGO_HOME="$HOME/.local/bin/cargo"
-export RUSTUP_HOME="$HOME/.local/bin/rustup"
-export PATH="$CARGO_HOME/bin:$PATH"
-# Rust esp init.
-# Empty globs add nothing, so PATH never gets an empty (= cwd) entry.
-esp_clang=($RUSTUP_HOME/toolchains/esp/xtensa-esp32-elf-clang/*/esp-clang/lib(Nn[-1]))
-(( $#esp_clang )) && export LIBCLANG_PATH=$esp_clang[1]
-unset esp_clang
-path=($RUSTUP_HOME/toolchains/esp/xtensa-esp-elf/*/xtensa-esp-elf/bin(Nn[-1]) $path)
-
-# Javascript init.
-export NVM_DIR="$HOME/.local/bin/nvm"
-path=($NVM_DIR/versions/node/*/bin(Nn[-1]) $path)
 lazy_load nvm "source $NVM_DIR/nvm.sh; source $NVM_DIR/bash_completion"
-export NODE_REPL_HISTORY="$HOME/.local/state/node/repl_history"
-
-# Vim init.
-export EDITOR='nvim'
-export PATH="$HOME/.local/bin/nvim/bin:$PATH"
-
-# Git config location.
-export GIT_CONFIG_GLOBAL="$HOME/.config/gitconfig"
-
-# Make sure less doesn't create a hist file in home.
-export LESSHISTFILE=-
-
-# Set location of various config files.
-export MPLCONFIGDIR="$HOME/.config/matplotlib"
-export WGETRC="$HOME/.config/wget/wgetrc"
 
 # Secrets live in a separate 0600 file so this one can stay world-readable.
 if [[ -f "$ZDOTDIR/secrets.zsh" ]]; then

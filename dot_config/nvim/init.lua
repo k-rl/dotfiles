@@ -123,9 +123,9 @@ require("lazy").setup({
     -- Code highlighting.
     {
       "nvim-treesitter/nvim-treesitter",
+      branch = "main",
       build = ":TSUpdate",
       lazy = false,
-      version = "*",
     },
     -- AI code completion configured to integrate with cmp.
     -- {
@@ -206,19 +206,34 @@ require("lazy").setup({
 -- Catppuccin colorscheme.
 cmd.colorscheme("catppuccin")
 
--- Syntax highlighting.
-require("nvim-treesitter.configs").setup({
-  ensure_installed = "all",
-  ignore_install = { "ipkg" },
-  sync_install = false,
-  auto_install = true,
-  highlight = {
-    enable = true,
-    additional_vim_regex_highlighting = false,
-  },
-  indent = {
-    enable = true,
-  },
+-- Syntax highlighting and indentation with treesitter, installing parsers on first use.
+local ts = require("nvim-treesitter")
+local ts_available
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
+  callback = function(args)
+    local lang = vim.treesitter.language.get_lang(args.match)
+    if not lang then
+      return
+    end
+    local function start()
+      if vim.api.nvim_buf_is_valid(args.buf) and pcall(vim.treesitter.start, args.buf, lang) then
+        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end
+    end
+    if vim.list_contains(ts.get_installed("parsers"), lang) then
+      start()
+      return
+    end
+    ts_available = ts_available or ts.get_available()
+    if vim.list_contains(ts_available, lang) then
+      ts.install(lang):await(function(err)
+        if not err then
+          vim.schedule(start)
+        end
+      end)
+    end
+  end,
 })
 
 -- Automatically reload edited files.
@@ -359,19 +374,35 @@ opt.relativenumber = true
 opt.ruler = true
 opt.colorcolumn = "101"
 
--- Show trailing whitespaces and tabs in every window.
+-- Show trailing whitespace and tabs, and mark them red except for tabs in
+-- filetypes that require them.
 opt.list = true
 opt.listchars = { tab = "» ", trail = "·" }
-vim.api.nvim_set_hl(0, "Whitespace", { bg = "red" })
+local function set_bad_whitespace_hl()
+  vim.api.nvim_set_hl(0, "BadWhitespace", { bg = "red" })
+end
+set_bad_whitespace_hl()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = set_bad_whitespace_hl })
+vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "FileType" }, {
+  group = vim.api.nvim_create_augroup("bad_whitespace", { clear = true }),
+  callback = function()
+    if vim.w.bad_whitespace_match then
+      pcall(fn.matchdelete, vim.w.bad_whitespace_match)
+      vim.w.bad_whitespace_match = nil
+    end
+    if vim.bo.buftype ~= "" then
+      return
+    end
+    local tabs_ok = vim.list_contains({ "go", "make" }, vim.bo.filetype)
+    vim.w.bad_whitespace_match =
+      fn.matchadd("BadWhitespace", tabs_ok and [[\s\+$]] or [[\s\+$\|\t]])
+  end,
+})
 
 -- Make sure clipboard uses the system clipboard.
 opt.clipboard = "unnamedplus"
-if fn.has("wsl") == 1 then
-  if os.getenv("SSH_CONNECTION") then
-    -- Avoid clip.exe when inside an SSH session into WSL.
-    return
-  end
-
+-- Avoid clip.exe when inside an SSH session into WSL.
+if fn.has("wsl") == 1 and not os.getenv("SSH_CONNECTION") then
   g.clipboard = {
     name = "WslClipboard",
     copy = {
