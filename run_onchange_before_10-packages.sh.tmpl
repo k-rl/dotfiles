@@ -23,25 +23,33 @@ sudo apt-get install -y tmux
 sudo apt-get install -y wget
 sudo apt-get install -y zip
 sudo apt-get install -y zsh
+{{ if dig "work" false . -}}
+# llvm.sh uses add-apt-repository, which rewrites every apt source file and
+# fails if any of them is read-only, so use the distro's clang here.
+sudo apt-get install -y clang clangd clang-format lld
+{{ else -}}
 curl -fsSL -o llvm.sh https://apt.llvm.org/llvm.sh
 sudo bash llvm.sh all
-
-# Eternal Terminal.
-{{ if eq (dig "osRelease" "id" "" .chezmoi) "ubuntu" -}}
-sudo apt-get install -y software-properties-common
-sudo add-apt-repository -y ppa:jgmath2000/et
-{{ else -}}
-sudo mkdir -m 0755 -p /etc/apt/keyrings
-curl -fsSL https://github.com/MisterTea/debian-et/raw/master/et.gpg | sudo tee /etc/apt/keyrings/et.gpg >/dev/null
-echo "deb [signed-by=/etc/apt/keyrings/et.gpg] https://mistertea.github.io/debian-et/debian-source/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/et.list >/dev/null
-{{ end -}}
-apt_update
+{{ end }}
+# Eternal Terminal. Only add its repo when apt can't already find the package.
+if ! apt-cache show et >/dev/null 2>&1; then
+{{- if eq (dig "osRelease" "id" "" .chezmoi) "ubuntu" }}
+    sudo apt-get install -y software-properties-common
+    sudo add-apt-repository -y ppa:jgmath2000/et
+{{- else }}
+    sudo mkdir -m 0755 -p /etc/apt/keyrings
+    curl -fsSL https://github.com/MisterTea/debian-et/raw/master/et.gpg | sudo tee /etc/apt/keyrings/et.gpg >/dev/null
+    echo "deb [signed-by=/etc/apt/keyrings/et.gpg] https://mistertea.github.io/debian-et/debian-source/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/et.list >/dev/null
+{{- end }}
+    apt_update
+fi
 sudo apt-get install -y et
 
-# Make zsh the login shell.
+# Make zsh the login shell. chsh can't change users that come from a
+# directory service, so don't fail the install over it.
 zsh_path=$(command -v zsh)
 if [ "$(getent passwd "$(id -un)" | cut -d: -f7)" != "$zsh_path" ]; then
-    sudo chsh -s "$zsh_path" "$(id -un)"
+    sudo chsh -s "$zsh_path" "$(id -un)" || echo "warning: couldn't change login shell to zsh" >&2
 fi
 {{ else if eq .chezmoi.os "darwin" -}}
 brew install direnv
