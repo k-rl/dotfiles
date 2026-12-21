@@ -1,7 +1,13 @@
 #!/bin/bash
 {{ template "script-preamble.sh" . }}
 {{ if eq .chezmoi.os "linux" -}}
-sudo apt-get update -y
+# A broken third-party source (e.g. an expired repo key on a shared image) makes
+# apt-get update fail even though every other source refreshed fine.
+apt_update() {
+    sudo apt-get update -y || echo "warning: apt-get update reported errors; continuing" >&2
+}
+
+apt_update
 # We need a system python for neovim's mason to call.
 sudo apt-get install -y python3 python3-pip python3-venv
 # A C toolchain for cargo builds and treesitter parsers.
@@ -29,7 +35,7 @@ sudo mkdir -m 0755 -p /etc/apt/keyrings
 curl -fsSL https://github.com/MisterTea/debian-et/raw/master/et.gpg | sudo tee /etc/apt/keyrings/et.gpg >/dev/null
 echo "deb [signed-by=/etc/apt/keyrings/et.gpg] https://mistertea.github.io/debian-et/debian-source/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" | sudo tee /etc/apt/sources.list.d/et.list >/dev/null
 {{ end -}}
-sudo apt-get update -y
+apt_update
 sudo apt-get install -y et
 
 # Make zsh the login shell.
