@@ -1,10 +1,14 @@
+{{- $work := promptBoolOnce . "work" "Is this a work machine (skips Bitwarden and secrets)" -}}
+[data]
+work = {{ $work }}
+
 [bitwarden]
 command = "{{ .chezmoi.homeDir }}/.local/bin/bw"
 unlock = "auto"
-
+{{ if not $work }}
 [hooks.read-source-state.pre]
 command = "/bin/sh"
 args = ["{{ .chezmoi.sourceDir }}/.install-password-manager.sh"]
-
+{{ end }}
 [edit]
 apply = true

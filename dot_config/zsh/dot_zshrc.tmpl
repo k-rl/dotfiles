@@ -150,4 +150,6 @@ export TMUX_CONF="$HOME/.config/tmux/tmux.conf"
 export WGETRC="$HOME/.config/wget/wgetrc"
 
 # Secrets live in a separate 0600 file so this one can stay world-readable.
-source "$ZDOTDIR/secrets.zsh"
+if [[ -f "$ZDOTDIR/secrets.zsh" ]]; then
+    source "$ZDOTDIR/secrets.zsh"
+fi

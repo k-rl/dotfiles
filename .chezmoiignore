@@ -1,1 +1,7 @@
 README.md
+{{ if dig "work" false . }}
+# These templates read from Bitwarden, which work machines don't have.
+.config/zsh/secrets.zsh
+.ssh/id_ed25519
+.ssh/id_ed25519.pub
+{{ end }}
