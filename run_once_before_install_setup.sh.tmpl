@@ -97,10 +97,12 @@ export GOBIN={{ .bin_dir }}
 export GOPATH="$HOME/.cache/go"
 $GO_DIR/bin/go install github.com/gohugoio/hugo@latest
 
+{{ if not (dig "work" false .) -}}
 # Embedded development.
 cargo install espup esp-generate espflash probe-rs-tools --locked
 espup install
-rm "$HOME/export-esp.sh"
+rm -f "$HOME/export-esp.sh"
+{{ end -}}
 
 # CLI tools.
 cargo install --locked fd-find
@@ -111,8 +113,8 @@ cargo install --locked tree-sitter-cli
 {{ end -}}
 
 # AI Assistants.
-npm install -g @openai/codex
-npm install -g @google/gemini-cli
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 curl -fsSL https://claude.ai/install.sh | bash
 
 # Tmux plugins.
