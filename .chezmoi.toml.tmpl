@@ -2,5 +2,9 @@
 command = "{{ .chezmoi.homeDir }}/.local/bin/bw"
 unlock = "auto"
 
+[hooks.read-source-state.pre]
+command = "/bin/sh"
+args = ["{{ .chezmoi.sourceDir }}/.install-password-manager.sh"]
+
 [edit]
 apply = true
