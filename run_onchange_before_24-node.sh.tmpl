@@ -1,0 +1,9 @@
+#!/bin/bash
+{{ template "script-preamble.sh" . }}
+export NVM_DIR="{{ .bin_dir }}/nvm"
+mkdir -p "$NVM_DIR"
+# PROFILE=/dev/null stops the installer from editing shell startup files.
+curl -fsSL -o install.sh https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh
+PROFILE=/dev/null bash install.sh
+source "$NVM_DIR/nvm.sh"
+nvm install 22

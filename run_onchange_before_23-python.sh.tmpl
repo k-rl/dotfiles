@@ -1,0 +1,22 @@
+#!/bin/bash
+{{ template "script-preamble.sh" . }}
+# PATH is set in env.zsh, so the installer shouldn't edit shell startup files.
+curl -fsSL -o install.sh https://astral.sh/uv/install.sh
+UV_NO_MODIFY_PATH=1 sh install.sh
+
+# Global python environment.
+uv tool install jupyter-core \
+  --with-executables-from ipython \
+  --with jupyterlab \
+  --with matplotlib \
+  --with numpy \
+  --with pandas \
+  --with scikit-learn \
+  --with scipy \
+  --with seaborn \
+  --with xarray \
+  --with zarr
+
+# Python devtools.
+uv tool install pre-commit@latest --with pre-commit-uv
+uv tool install ruff@latest

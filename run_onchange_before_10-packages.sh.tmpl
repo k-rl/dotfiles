@@ -1,0 +1,37 @@
+#!/bin/bash
+{{ template "script-preamble.sh" . }}
+{{ if eq .chezmoi.os "linux" -}}
+sudo apt-get update -y
+# We need a system python for neovim's mason to call.
+sudo apt-get install -y python3 python3-pip python3-venv
+# A C toolchain for cargo builds and treesitter parsers.
+sudo apt-get install -y build-essential
+sudo apt-get install -y cmake
+sudo apt-get install -y curl
+sudo apt-get install -y direnv
+sudo apt-get install -y git
+sudo apt-get install -y libudev-dev
+sudo apt-get install -y libssl-dev
+sudo apt-get install -y pkg-config
+sudo apt-get install -y tmux
+sudo apt-get install -y wget
+sudo apt-get install -y zip
+sudo apt-get install -y zsh
+curl -fsSL -o llvm.sh https://apt.llvm.org/llvm.sh
+sudo bash llvm.sh all
+
+# Make zsh the login shell.
+zsh_path=$(command -v zsh)
+if [ "$(getent passwd "$(id -un)" | cut -d: -f7)" != "$zsh_path" ]; then
+    sudo chsh -s "$zsh_path" "$(id -un)"
+fi
+{{ else if eq .chezmoi.os "darwin" -}}
+brew install direnv
+brew install font-fira-code
+brew install tmux
+brew install tree-sitter-cli
+brew install wget
+{{ end -}}
+
+# State directories that programs won't create themselves.
+mkdir -p "$HOME/.local/state/zsh" "$HOME/.local/state/node"

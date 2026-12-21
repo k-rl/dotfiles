@@ -19,6 +19,10 @@ Darwin)
     ln -sf "$(brew --prefix)/bin/bw" "$BW"
     ;;
 Linux)
+    if [ "$(uname -m)" != x86_64 ]; then
+        echo "Bitwarden only ships a native x86_64 Linux CLI; install bw to $BW by hand." >&2
+        exit 1
+    fi
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     curl -fsSL -o "$tmp/bw.zip" "https://vault.bitwarden.com/download/?app=cli&platform=linux"

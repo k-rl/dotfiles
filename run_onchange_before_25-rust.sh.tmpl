@@ -1,0 +1,26 @@
+#!/bin/bash
+{{ template "script-preamble.sh" . }}
+export RUSTUP_HOME="{{ .bin_dir }}/rustup"
+export CARGO_HOME="{{ .bin_dir }}/cargo"
+export PATH="$CARGO_HOME/bin:$PATH"
+# PATH is set in env.zsh, so rustup shouldn't edit shell startup files.
+curl --proto '=https' --tlsv1.2 -fsSL -o rustup-init.sh https://sh.rustup.rs
+sh rustup-init.sh -y --no-modify-path
+
+# Typst.
+cargo install --locked typst-cli
+
+# CLI tools.
+cargo install --locked fd-find
+cargo install --locked ripgrep
+{{ if eq .chezmoi.os "linux" -}}
+# nvim-treesitter builds parsers with it.
+cargo install --locked tree-sitter-cli
+{{ end -}}
+
+{{ if not (dig "work" false .) -}}
+# Embedded development.
+cargo install espup esp-generate espflash probe-rs-tools --locked
+espup install
+rm -f "$HOME/export-esp.sh"
+{{ end -}}

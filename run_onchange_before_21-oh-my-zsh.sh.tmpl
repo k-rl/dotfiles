@@ -1,0 +1,6 @@
+#!/bin/bash
+{{ template "script-preamble.sh" . }}
+ZSH_DIR="{{ .bin_dir }}/oh-my-zsh"
+rm -rf "$ZSH_DIR"
+curl -fsSL -o install.sh https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+ZSH="$ZSH_DIR" sh install.sh --unattended --keep-zshrc
